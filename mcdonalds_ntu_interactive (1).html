@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>McDonald's @ North Spine NTU</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --surface:#f6f6f6;--surface-low:#f0f1f1;--surface-high:#e1e3e3;--surface-container:#e7e8e8;
+    --surface-lowest:#ffffff;--on-surface:#2d2f2f;--on-surface-variant:#5a5c5c;
+    --primary:#745700;--primary-container:#FFC72C;--on-primary:#fff1d9;--on-primary-container:#594200;
+    --secondary:#b90905;--secondary-container:#ffc3ba;--on-secondary-container:#950001;
+    --outline-variant:#acadad;--brand-red:#bd0017;--gold:#FFC72C;--gold-dark:#745700;
+    --radius-xl:1.5rem;--radius-full:9999px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Inter',sans-serif;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;}
+  .phone-shell{width:390px;height:844px;background:#111;border-radius:52px;box-shadow:0 0 0 2px #333,0 0 0 4px #222,0 60px 120px rgba(0,0,0,0.9),0 0 80px rgba(255,199,44,0.08);position:relative;overflow:hidden;flex-shrink:0;}
+  .phone-notch{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:120px;height:36px;background:#111;border-radius:20px;z-index:9999;}
+  .phone-screen{width:100%;height:100%;border-radius:50px;overflow:hidden;background:var(--surface);position:relative;}
+  .status-bar{position:absolute;top:0;left:0;right:0;height:52px;background:transparent;z-index:200;display:flex;align-items:flex-end;justify-content:space-between;padding:0 28px 8px;font-size:12px;font-weight:700;color:inherit;pointer-events:none;}
+  .status-time{font-weight:800;letter-spacing:-0.3px;}
+  .status-icons{display:flex;gap:6px;align-items:center;}
+  .status-icons svg{width:16px;height:16px;}
+  .screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;flex-direction:column;background:var(--surface);scrollbar-width:none;}
+  .screen::-webkit-scrollbar{display:none;}
+  .screen.active{display:flex;}
+  .screen-content{padding-top:52px;flex:1;}
+  .journey-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:390px;background:rgba(255,255,255,0.97);backdrop-filter:blur(20px);border-top:1px solid rgba(0,0,0,0.07);padding:10px 16px 22px;z-index:5000;display:flex;flex-direction:column;gap:8px;}
+  .journey-label{font-size:9px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:var(--on-surface-variant);text-align:center;}
+  .journey-steps{display:flex;align-items:center;gap:3px;}
+  .journey-step{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:opacity 0.2s;}
+  .journey-step:hover{opacity:0.75;}
+  .step-dot{width:26px;height:26px;border-radius:50%;background:var(--surface-high);border:2px solid var(--outline-variant);display:flex;align-items:center;justify-content:center;font-size:11px;transition:all 0.3s;}
+  .step-dot.done{background:var(--brand-red);border-color:var(--brand-red);color:white;font-size:10px;}
+  .step-dot.active{background:var(--gold);border-color:var(--gold-dark);color:var(--gold-dark);box-shadow:0 0 0 3px rgba(255,199,44,0.35);transform:scale(1.12);}
+  .step-connector{flex:0.25;height:2px;background:var(--surface-high);border-radius:2px;transition:background 0.3s;}
+  .step-connector.done{background:var(--brand-red);}
+  .step-name{font-size:7.5px;font-weight:700;text-align:center;color:var(--on-surface-variant);letter-spacing:0.04em;text-transform:uppercase;white-space:nowrap;}
+  .step-name.active{color:var(--gold-dark);}
+  .step-name.done{color:var(--brand-red);}
+  .btn-primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:18px 24px;border-radius:var(--radius-full);background:linear-gradient(135deg,var(--gold-dark) 0%,var(--gold) 100%);border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px;color:var(--on-primary-container);letter-spacing:0.04em;text-transform:uppercase;transition:all 0.2s;box-shadow:0 4px 20px rgba(116,87,0,0.3);}
+  .btn-primary:active{transform:scale(0.97);}
+  .btn-secondary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px 24px;border-radius:var(--radius-full);background:var(--secondary-container);border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px;color:var(--on-secondary-container);transition:all 0.2s;}
+  .btn-secondary:active{transform:scale(0.97);}
+  .card{background:var(--surface-lowest);border-radius:var(--radius-xl);padding:20px;box-shadow:0 4px 20px rgba(45,47,47,0.06);}
+  .top-nav{position:sticky;top:52px;background:rgba(246,246,246,0.88);backdrop-filter:blur(20px);z-index:100;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .nav-location-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13px;color:var(--primary);line-height:1.2;}
+  .nav-location-sub{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.15em;color:var(--on-surface-variant);}
+  .nav-icon-btn{width:40px;height:40px;border-radius:50%;background:var(--surface-container);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all 0.2s;}
+  .nav-icon-btn:active{transform:scale(0.93);background:var(--surface-high);}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;border:none;transition:all 0.2s;white-space:nowrap;}
+  .chip-default{background:var(--surface-high);color:var(--on-surface-variant);}
+  .chip-active{background:var(--primary);color:var(--on-primary);}
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:var(--radius-full);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;}
+  .badge-red{background:var(--secondary);color:white;}
+  .badge-gold{background:var(--gold);color:var(--gold-dark);}
+  .badge-green{background:#d4edda;color:#155724;}
+  .food-card{background:var(--surface-lowest);border-radius:var(--radius-xl);overflow:hidden;box-shadow:0 4px 16px rgba(45,47,47,0.07);cursor:pointer;transition:all 0.25s;position:relative;}
+  .food-card:active{transform:scale(0.98);}
+  .food-card-img{width:100%;height:150px;object-fit:cover;object-position:center;display:block;background:#f5f0e8;}
+  .food-card-body{padding:14px;}
+  .menu-item-img{width:80px;height:80px;object-fit:cover;object-position:center;border-radius:14px;flex-shrink:0;background:#f5f0e8;}
+  .qty-control{display:flex;align-items:center;background:var(--surface-container);border-radius:var(--radius-full);overflow:hidden;}
+  .qty-btn{width:36px;height:36px;border:none;background:transparent;cursor:pointer;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--on-surface);transition:background 0.15s;}
+  .qty-btn:active{background:var(--surface-high);}
+  .qty-num{min-width:32px;text-align:center;font-weight:700;font-size:15px;color:var(--on-surface);}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(0,0,0,0.04);}
+  .toggle-row:last-child{border-bottom:none;}
+  .toggle{width:44px;height:26px;background:var(--surface-high);border-radius:var(--radius-full);position:relative;cursor:pointer;transition:background 0.3s;border:none;flex-shrink:0;}
+  .toggle.on{background:var(--secondary);}
+  .toggle::after{content:'';position:absolute;width:20px;height:20px;background:white;border-radius:50%;top:3px;left:3px;transition:transform 0.3s;box-shadow:0 1px 4px rgba(0,0,0,0.2);}
+  .toggle.on::after{transform:translateX(18px);}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  .animate-fadeup{animation:fadeUp 0.4s ease both;}
+  .animate-delay-1{animation-delay:0.1s;}
+  .animate-delay-2{animation-delay:0.2s;}
+  .animate-delay-3{animation-delay:0.3s;}
+  .animate-delay-4{animation-delay:0.4s;}
+  .toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--on-surface);color:white;padding:12px 24px;border-radius:var(--radius-full);font-size:13px;font-weight:600;z-index:9000;opacity:0;transition:all 0.3s;white-space:nowrap;pointer-events:none;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .track{height:6px;background:var(--surface-high);border-radius:var(--radius-full);overflow:hidden;}
+  .track-fill{height:100%;border-radius:var(--radius-full);background:linear-gradient(90deg,var(--secondary),var(--gold));transition:width 1s ease;}
+  .section-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.2em;color:var(--on-surface-variant);margin-bottom:12px;}
+  .improvement-pill{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#90e0ef;padding:6px 14px;border-radius:var(--radius-full);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;}
+  .improvement-pill::before{content:'✦';color:var(--gold);font-size:10px;}
+  .has-journey-bar{padding-bottom:104px;}
+  .scroll-x{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+  .scroll-x::-webkit-scrollbar{display:none;}
+  .station{background:var(--surface-lowest);border-radius:16px;padding:16px;box-shadow:0 2px 12px rgba(45,47,47,0.06);}
+  /* Presentation layout */
+  .pres-wrap{display:flex;gap:32px;align-items:flex-start;max-width:1100px;width:100%;}
+  .sidebar{flex:1;min-width:260px;max-width:300px;}
+  .sb-card{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:20px;margin-bottom:14px;}
+  .sb-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;}
+  .feat-item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);}
+  .feat-item:last-child{border-bottom:none;}
+  .feat-icon{width:28px;height:28px;border-radius:8px;background:rgba(255,199,44,0.15);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+  .feat-text{font-size:12px;color:rgba(255,255,255,0.8);line-height:1.4;}
+  .feat-text strong{color:white;display:block;margin-bottom:2px;font-size:13px;}
+  @media(max-width:800px){body{padding:12px;}.pres-wrap{flex-direction:column;align-items:center;}.sidebar{max-width:390px;width:100%;}.journey-bar{width:100%;left:0;transform:none;bottom:0;}}
+</style>
+</head>
+<body>
+<div class="pres-wrap">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div style="margin-bottom:20px">
+      <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,199,44,0.7);margin-bottom:6px">Business Presentation</div>
+      <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;color:white;line-height:1.1;margin-bottom:4px">McDonald's<br/>App Redesign</div>
+      <div style="color:rgba(255,255,255,0.5);font-size:13px">North Spine NTU · Interactive Demo</div>
+    </div>
+    <div class="sb-card">
+      <div class="sb-title">Customer Journey</div>
+      <div id="sidebar-journey-steps"></div>
+    </div>
+    <div class="sb-card">
+      <div class="sb-title">Key Improvements</div>
+      <div class="feat-item"><div class="feat-icon">🎯</div><div class="feat-text"><strong>Smart Contextual Menu</strong>Time-aware suggestions + live wait times per item</div></div>
+      <div class="feat-item"><div class="feat-icon">⚡</div><div class="feat-text"><strong>Live Kitchen Sync</strong>Real-time station tracking per order item</div></div>
+      <div class="feat-item"><div class="feat-icon">🎓</div><div class="feat-text"><strong>NTU Student Perks</strong>Auto-applied matric card discount + campus deals</div></div>
+      <div class="feat-item"><div class="feat-icon">🛡️</div><div class="feat-text"><strong>Auto-Resolution</strong>Proactive compensation for delays & issues</div></div>
+      <div class="feat-item"><div class="feat-icon">📱</div><div class="feat-text"><strong>QR Pickup Flow</strong>Contactless collection with counter assignment</div></div>
+    </div>
+    <div class="sb-card">
+      <div class="sb-title">Navigate</div>
+      <div style="color:rgba(255,255,255,0.7);font-size:13px;line-height:1.6">Tap any step in the journey bar at the bottom of the phone to jump to any screen.</div>
+    </div>
+  </div>
+
+  <!-- Phone -->
+  <div style="position:relative;flex-shrink:0">
+    <div class="phone-shell">
+      <div class="phone-notch"></div>
+      <div class="status-bar" id="status-bar">
+        <span class="status-time" id="status-time">12:30</span>
+        <div class="status-icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1.5 8.5a13 13 0 0 1 21 0l-2 2a10 10 0 0 0-17 0z"/><path d="M5.5 12.5a8 8 0 0 1 13 0l-2 2a5 5 0 0 0-9 0z"/><path d="M9.5 16.5a3 3 0 0 1 5 0l-2.5 2.5z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="7" width="18" height="11" rx="2"/><path d="M20 11h2v4h-2z"/></svg>
+        </div>
+      </div>
+
+      <div class="phone-screen">
+
+        <!-- SPLASH -->
+        <div class="screen active" id="screen-splash" style="background:var(--brand-red)">
+          <div style="position:absolute;inset:0;overflow:hidden;pointer-events:none">
+            <div style="position:absolute;top:-10%;left:-10%;width:60%;height:60%;background:rgba(255,255,255,0.04);border-radius:50%;filter:blur(40px)"></div>
+            <div style="position:absolute;bottom:-5%;right:-10%;width:50%;height:50%;background:rgba(255,199,44,0.1);border-radius:50%;filter:blur(40px)"></div>
+          </div>
+          <div class="screen-content" style="display:flex;flex-direction:column;justify-content:space-between;min-height:100%;padding:0 32px">
+            <div style="text-align:center;padding-top:32px" class="animate-fadeup">
+              <div style="color:rgba(255,255,255,0.7);font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;font-size:11px;margin-bottom:6px">Welcome to</div>
+              <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:22px;color:white">North Spine NTU</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:24px" class="animate-fadeup animate-delay-1">
+              <div style="position:relative">
+                <div style="position:absolute;inset:-30px;background:rgba(255,199,44,0.15);border-radius:50%;filter:blur(24px)"></div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/McDonald%27s_Golden_Arches.svg/640px-McDonald%27s_Golden_Arches.svg.png" alt="McDonald's" style="width:100px;height:auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.4));position:relative"/>
+              </div>
+              <div style="text-align:center">
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:32px;color:white;line-height:1.1;margin-bottom:8px">Freshly Made,<br/><span style="color:var(--gold)">Daily Delivered.</span></div>
+                <div style="width:40px;height:3px;background:var(--gold);border-radius:2px;margin:0 auto"></div>
+              </div>
+            </div>
+            <div style="padding-bottom:60px;display:flex;flex-direction:column;gap:16px" class="animate-fadeup animate-delay-2">
+              <button class="btn-primary" onclick="navigate('home')" style="background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:var(--on-primary-container)"><span>Tap to Order</span><span>→</span></button>
+              <div style="display:flex;align-items:center;justify-content:center;gap:20px;color:rgba(255,255,255,0.55);font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase"><span>📍 North Spine</span><span style="opacity:0.4">|</span><span>🕐 Open 24hrs</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HOME -->
+        <div class="screen" id="screen-home">
+          <div class="screen-content has-journey-bar">
+            <div class="top-nav">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:36px;height:36px;background:var(--brand-red);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:18px;font-family:'Plus Jakarta Sans',sans-serif;font-style:italic">M</div>
+                <div><div class="nav-location-name">McDonald's @ North Spine</div><div class="nav-location-sub">📍 NTU · Open 24hrs</div></div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="nav-icon-btn">🔔</button>
+                <button class="nav-icon-btn" onclick="navigate('deals')">🎁</button>
+              </div>
+            </div>
+            <div style="padding:20px 24px;display:flex;flex-direction:column;gap:22px">
+              <div class="animate-fadeup">
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;color:var(--on-surface);line-height:1.2;margin-bottom:8px">Good afternoon,<br/><span style="color:var(--secondary)">Alex 👋</span></div>
+                <span class="improvement-pill">NTU Student Mode Active</span>
+              </div>
+              <!-- Loyalty card -->
+              <div class="animate-fadeup animate-delay-1" style="background:linear-gradient(135deg,#1a1a2e 0%,#2d1a00 100%);border-radius:20px;padding:20px;color:white;position:relative;overflow:hidden">
+                <div style="position:absolute;top:-20px;right:-20px;width:120px;height:120px;background:rgba(255,199,44,0.1);border-radius:50%"></div>
+                <div style="font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,199,44,0.7);margin-bottom:4px">MyMcDonald's Rewards</div>
+                <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:12px">
+                  <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:40px;font-weight:800;color:white">430</span>
+                  <span style="color:var(--gold);font-weight:700;font-size:16px">pts</span>
+                  <span style="margin-left:auto;font-size:12px;color:rgba(255,255,255,0.6)">Lv. 3 Regulars</span>
+                </div>
+                <div class="track" style="margin-bottom:6px"><div class="track-fill" style="width:43%;background:linear-gradient(90deg,#b90905,var(--gold))"></div></div>
+                <div style="font-size:11px;color:rgba(255,255,255,0.5)">570 pts to next reward · <span style="color:var(--gold)">Big Mac FREE at 1,000</span></div>
+              </div>
+              <!-- Smart banner -->
+              <div class="animate-fadeup animate-delay-2" style="background:var(--secondary-container);border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:14px">
+                <div style="font-size:32px">🕛</div>
+                <div style="flex:1">
+                  <div style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:var(--on-secondary-container);margin-bottom:2px">Smart Lunch Pick · 12:30 PM</div>
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;color:var(--on-secondary-container)">Ready in 8 mins · Big Mac Meal</div>
+                  <div style="font-size:11px;color:var(--on-secondary-container);opacity:0.7">Kitchen not busy · Best time to order</div>
+                </div>
+                <span class="improvement-pill" style="font-size:9px;white-space:nowrap;flex-shrink:0">NEW ✦</span>
+              </div>
+              <!-- Faves with real photos -->
+              <div class="animate-fadeup animate-delay-3">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:800">Your Faves</div>
+                  <button onclick="navigate('menu')" style="background:none;border:none;cursor:pointer;font-size:13px;font-weight:700;color:var(--secondary)">See All →</button>
+                </div>
+                <div class="scroll-x">
+                  <div class="food-card" style="min-width:148px" onclick="navigate('customize')">
+                    <img class="food-card-img" src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/BigMac-1024x1024.webp" alt="Big Mac"/>
+                    <div class="food-card-body">
+                      <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14px;margin-bottom:2px">Big Mac</div>
+                      <div style="font-size:11px;color:var(--on-surface-variant);margin-bottom:8px">550 Cal.</div>
+                      <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:15px">$10.90</span><span class="badge badge-green" style="font-size:9px">5 min</span></div>
+                    </div>
+                  </div>
+                  <div class="food-card" style="min-width:148px" onclick="navigate('menu')">
+                    <img class="food-card-img" src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/McSpicy-1024x1024.webp" alt="McSpicy"/>
+                    <div class="food-card-body">
+                      <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14px;margin-bottom:2px">McSpicy</div>
+                      <div style="font-size:11px;color:var(--on-surface-variant);margin-bottom:8px">530 Cal.</div>
+                      <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:15px">$9.70</span><span class="badge badge-red" style="font-size:9px">12 min</span></div>
+                    </div>
+                  </div>
+                  <div class="food-card" style="min-width:148px" onclick="navigate('menu')">
+                    <img class="food-card-img" src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/Double-Cheeseburger-1024x1024.webp" alt="Double Cheeseburger"/>
+                    <div class="food-card-body">
+                      <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14px;margin-bottom:2px">Dbl Cheeseburger</div>
+                      <div style="font-size:11px;color:var(--on-surface-variant);margin-bottom:8px">445 Cal.</div>
+                      <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:15px">$8.30</span><span class="badge badge-green" style="font-size:9px">6 min</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- NTU deal -->
+              <div class="animate-fadeup animate-delay-4" onclick="navigate('deals')" style="cursor:pointer;background:linear-gradient(135deg,var(--brand-red) 0%,#950001 100%);border-radius:20px;padding:20px;color:white;position:relative;overflow:hidden">
+                <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(255,199,44,0.18);border-radius:50%"></div>
+                <div style="font-size:11px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:4px">🎓 NTU Student Exclusive</div>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;line-height:1.2;margin-bottom:8px">10% Off<br/>All À La Carte</div>
+                <div style="font-size:12px;opacity:0.8;margin-bottom:12px">Auto-applied with NTU Matric Card. Valid today only.</div>
+                <div style="background:rgba(255,255,255,0.15);border-radius:var(--radius-full);padding:10px 18px;display:inline-block;font-size:13px;font-weight:700">View All Deals →</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MENU -->
+        <div class="screen" id="screen-menu">
+          <div class="screen-content has-journey-bar">
+            <div class="top-nav">
+              <button class="nav-icon-btn" onclick="navigate('home')">←</button>
+              <div style="text-align:center"><div class="nav-location-name">Smart Menu</div><div class="nav-location-sub">McDonald's @ North Spine</div></div>
+              <button class="nav-icon-btn" onclick="navigate('checkout')">🛒</button>
+            </div>
+            <div style="padding:16px 24px 20px;display:flex;flex-direction:column;gap:20px">
+              <div class="animate-fadeup">
+                <div style="font-size:10px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:var(--on-surface-variant);margin-bottom:4px">Lunch Special · 12:30 PM</div>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:36px;font-weight:800;line-height:1;color:var(--on-surface)">Your Menu,<br/><span style="color:var(--secondary)">Smarter.</span></div>
+                <div style="margin-top:8px"><span class="improvement-pill">AI Contextual Suggestions</span></div>
+              </div>
+              <div class="scroll-x animate-fadeup animate-delay-1">
+                <button class="chip chip-active" onclick="filterMenu('all',this)">All</button>
+                <button class="chip chip-default" onclick="filterMenu('burgers',this)">🍔 Burgers</button>
+                <button class="chip chip-default" onclick="filterMenu('sides',this)">🍟 Sides</button>
+                <button class="chip chip-default" onclick="filterMenu('drinks',this)">🥤 Drinks</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px" class="animate-fadeup animate-delay-2" id="menu-list">
+                <!-- Big Mac -->
+                <div class="card" style="display:flex;gap:14px;align-items:center;cursor:pointer" onclick="navigate('customize')" data-cat="burgers">
+                  <img class="menu-item-img" src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/BigMac-1024x1024.webp" alt="Big Mac"/>
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px">Big Mac</div><span class="badge badge-green" style="font-size:9px;flex-shrink:0">5 min</span></div>
+                    <div style="font-size:12px;color:var(--on-surface-variant);margin-bottom:6px">Two beef patties, special sauce, lettuce, cheese</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:16px">$10.90</span><button onclick="event.stopPropagation();showToast('Big Mac added! 🍔')" style="background:var(--secondary);color:white;border:none;border-radius:var(--radius-full);padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer">Add +</button></div>
+                  </div>
+                </div>
+                <!-- McSpicy -->
+                <div class="card" style="display:flex;gap:14px;align-items:center;cursor:pointer" data-cat="burgers">
+                  <img class="menu-item-img" src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/McSpicy-1024x1024.webp" alt="McSpicy"/>
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px">McSpicy</div><span class="badge badge-red" style="font-size:9px;flex-shrink:0">12 min</span></div>
+                    <div style="font-size:12px;color:var(--on-surface-variant);margin-bottom:6px">Crispy spicy chicken thigh, lettuce, mayo</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:16px">$9.70</span><button onclick="event.stopPropagation();showToast('McSpicy added! 🌶️')" style="background:var(--secondary);color:white;border:none;border-radius:var(--radius-full);padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer">Add +</button></div>
+                  </div>
+                </div>
+                <!-- Double Cheeseburger -->
+                <div class="card" style="display:flex;gap:14px;align-items:center;cursor:pointer" data-cat="burgers">
+                  <img class="menu-item-img" src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/Double-Cheeseburger-1024x1024.webp" alt="Double Cheeseburger"/>
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px">Double Cheeseburger</div><span class="badge badge-green" style="font-size:9px;flex-shrink:0">6 min</span></div>
+                    <div style="font-size:12px;color:var(--on-surface-variant);margin-bottom:6px">Two beef patties, double American cheese</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:16px">$8.30</span><button onclick="event.stopPropagation();showToast('Double Cheeseburger added! 🍔')" style="background:var(--secondary);color:white;border:none;border-radius:var(--radius-full);padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer">Add +</button></div>
+                  </div>
+                </div>
+                <!-- McSpicy with Cheese -->
+                <div class="card" style="display:flex;gap:14px;align-items:center;cursor:pointer" data-cat="burgers">
+                  <img class="menu-item-img" src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/McSpicyWCheese_-1024x1024.webp" alt="McSpicy w Cheese"/>
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px">McSpicy w/ Cheese</div><span class="badge badge-red" style="font-size:9px;flex-shrink:0">12 min</span></div>
+                    <div style="font-size:12px;color:var(--on-surface-variant);margin-bottom:6px">McSpicy with extra American cheese</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:16px">$11.05</span><button onclick="event.stopPropagation();showToast('McSpicy w/ Cheese added! 🧀')" style="background:var(--secondary);color:white;border:none;border-radius:var(--radius-full);padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer">Add +</button></div>
+                  </div>
+                </div>
+                <!-- Coca-Cola -->
+                <div class="card" style="display:flex;gap:14px;align-items:center;cursor:pointer" data-cat="drinks">
+                  <img class="menu-item-img" src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/Coca-Cola-Original-Taste-Less-Sugar-1024x1024.webp" alt="Coca-Cola"/>
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px">Coca-Cola (L)</div><span class="badge badge-green" style="font-size:9px;flex-shrink:0">Now</span></div>
+                    <div style="font-size:12px;color:var(--on-surface-variant);margin-bottom:6px">Ice-cold Coca-Cola, large size</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:16px">$4.20</span><button onclick="event.stopPropagation();showToast('Coke added! 🥤')" style="background:var(--secondary);color:white;border:none;border-radius:var(--radius-full);padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer">Add +</button></div>
+                  </div>
+                </div>
+                <!-- McCafe Latte -->
+                <div class="card" style="display:flex;gap:14px;align-items:center;cursor:pointer" data-cat="drinks">
+                  <img class="menu-item-img" src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/McCafe-Latte-1024x1024.webp" alt="McCafe Latte"/>
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px">McCafé Latte</div><span class="badge badge-green" style="font-size:9px;flex-shrink:0">Now</span></div>
+                    <div style="font-size:12px;color:var(--on-surface-variant);margin-bottom:6px">Rich espresso with silky steamed milk</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:16px">$4.15</span><button onclick="event.stopPropagation();showToast('Latte added! ☕')" style="background:var(--secondary);color:white;border:none;border-radius:var(--radius-full);padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer">Add +</button></div>
+                  </div>
+                </div>
+                <!-- Iced Milo -->
+                <div class="card" style="display:flex;gap:14px;align-items:center;cursor:pointer" data-cat="drinks">
+                  <img class="menu-item-img" src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/Iced-Milo-S-1024x1024.webp" alt="Iced Milo"/>
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px">Iced Milo</div><span class="badge badge-green" style="font-size:9px;flex-shrink:0">Now</span></div>
+                    <div style="font-size:12px;color:var(--on-surface-variant);margin-bottom:6px">Classic Singapore favourite, iced cold</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:16px">$4.60</span><button onclick="event.stopPropagation();showToast('Iced Milo added! 🥤')" style="background:var(--secondary);color:white;border:none;border-radius:var(--radius-full);padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer">Add +</button></div>
+                  </div>
+                </div>
+              </div>
+              <button class="btn-primary" onclick="navigate('checkout')">Review Order → $18.10</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CUSTOMIZE -->
+        <div class="screen" id="screen-customize">
+          <div class="screen-content has-journey-bar">
+            <div style="height:280px;position:relative;overflow:hidden;background:#fff7e6">
+              <img src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/BigMac-1024x1024.webp" alt="Big Mac" style="width:100%;height:100%;object-fit:cover;object-position:center top"/>
+              <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.1) 0%,transparent 40%,rgba(246,246,246,0.6) 100%)"></div>
+              <div style="position:absolute;top:60px;left:16px"><button class="nav-icon-btn" onclick="navigate('menu')" style="background:rgba(255,255,255,0.85)">←</button></div>
+              <div style="position:absolute;bottom:16px;left:50%;transform:translateX(-50%)"><span class="badge badge-gold">⚡ PREPARING: 5 MINS</span></div>
+            </div>
+            <div style="padding:20px 24px;display:flex;flex-direction:column;gap:20px">
+              <div class="animate-fadeup">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between">
+                  <div>
+                    <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:32px;font-weight:800;line-height:1.1;color:var(--on-surface)">Big Mac</div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-top:4px"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:800;color:var(--primary)">590</span><span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--on-surface-variant)">Calories</span></div>
+                  </div>
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;color:var(--on-surface)">$10.90</div>
+                </div>
+                <div style="font-size:13px;color:var(--on-surface-variant);margin-top:8px;line-height:1.5">Two 100% beef patties, special Big Mac sauce, crisp lettuce, American cheese, pickles, and onions on a sesame bun.</div>
+              </div>
+              <div class="card animate-fadeup animate-delay-1">
+                <div class="section-label">Customise Ingredients</div>
+                <div class="toggle-row"><div><div style="font-weight:600;font-size:14px">Extra Pickles</div><div style="font-size:11px;color:var(--on-surface-variant)">Double the crunch</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+                <div class="toggle-row"><div><div style="font-weight:600;font-size:14px">Extra Sauce</div><div style="font-size:11px;color:var(--on-surface-variant)">More Big Mac sauce</div></div><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+                <div class="toggle-row"><div><div style="font-weight:600;font-size:14px">No Onions</div><div style="font-size:11px;color:var(--on-surface-variant)">Remove raw onions</div></div><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+                <div class="toggle-row"><div><div style="font-weight:600;font-size:14px">Extra Cheese</div><div style="font-size:11px;color:var(--on-surface-variant)">+$0.50</div></div><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+              </div>
+              <div class="card animate-fadeup animate-delay-2" style="display:flex;align-items:center;justify-content:space-between">
+                <div style="font-weight:700;font-size:15px">Quantity</div>
+                <div class="qty-control"><button class="qty-btn" onclick="changeQty(-1)">−</button><span class="qty-num" id="qty-display">1</span><button class="qty-btn" onclick="changeQty(1)">+</button></div>
+              </div>
+              <button class="btn-primary" onclick="navigate('checkout');showToast('Big Mac added to order! 🍔')">Add to Order · $10.90</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHECKOUT -->
+        <div class="screen" id="screen-checkout">
+          <div class="screen-content has-journey-bar">
+            <div class="top-nav">
+              <button class="nav-icon-btn" onclick="navigate('menu')">←</button>
+              <div style="text-align:center"><div class="nav-location-name">Order Review</div><div class="nav-location-sub">McDonald's @ North Spine</div></div>
+              <div style="width:40px"></div>
+            </div>
+            <div style="padding:20px 24px;display:flex;flex-direction:column;gap:20px">
+              <div class="animate-fadeup" style="background:var(--secondary-container);border-radius:20px;padding:20px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden">
+                <div style="position:absolute;right:-20px;top:-20px;width:100px;height:100px;background:rgba(185,9,5,0.08);border-radius:50%"></div>
+                <div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.15em;color:var(--on-secondary-container);opacity:0.7;margin-bottom:4px">Estimated Preparation</div>
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:40px;font-weight:800;color:var(--on-secondary-container);line-height:1">12 <span style="font-size:20px;font-weight:600">mins</span></div>
+                  <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.15em;color:var(--on-secondary-container);opacity:0.6;margin-top:4px">Live North Spine Kitchen Sync</div>
+                </div>
+                <div style="font-size:42px">⏱️</div>
+              </div>
+              <!-- Basket with real photos -->
+              <div class="animate-fadeup animate-delay-1">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:800">Your Basket</div>
+                  <span class="badge badge-red">2 Items</span>
+                </div>
+                <div class="card" style="margin-bottom:10px;display:flex;align-items:center;gap:14px">
+                  <img src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/BigMac-1024x1024.webp" alt="Big Mac" style="width:64px;height:64px;object-fit:cover;border-radius:12px;flex-shrink:0"/>
+                  <div style="flex:1"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px">Big Mac</div><div style="font-size:11px;color:var(--on-surface-variant)">Extra pickles · Custom sauce</div></div>
+                  <div style="text-align:right">
+                    <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:16px">$10.90</div>
+                    <div class="qty-control" style="margin-top:4px;transform:scale(0.85);transform-origin:right"><button class="qty-btn" style="font-size:16px">−</button><span class="qty-num" style="font-size:13px">1</span><button class="qty-btn" style="font-size:16px">+</button></div>
+                  </div>
+                </div>
+                <div class="card" style="display:flex;align-items:center;gap:14px">
+                  <img src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/McSpicy-1024x1024.webp" alt="McSpicy" style="width:64px;height:64px;object-fit:cover;border-radius:12px;flex-shrink:0"/>
+                  <div style="flex:1"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px">McSpicy</div><div style="font-size:11px;color:var(--on-surface-variant)">Original recipe</div></div>
+                  <div style="text-align:right">
+                    <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:16px">$9.70</div>
+                    <div class="qty-control" style="margin-top:4px;transform:scale(0.85);transform-origin:right"><button class="qty-btn" style="font-size:16px">−</button><span class="qty-num" style="font-size:13px">1</span><button class="qty-btn" style="font-size:16px">+</button></div>
+                  </div>
+                </div>
+              </div>
+              <div class="card animate-fadeup animate-delay-2" style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--on-surface-variant)"><span>Subtotal</span><span style="font-weight:600;color:var(--on-surface)">$20.60</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--secondary)"><span>🎓 NTU Student 10% Off</span><span style="font-weight:700">−$2.06</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--on-surface-variant)"><span>GST (9%)</span><span style="font-weight:600;color:var(--on-surface)">$1.67</span></div>
+                <div style="height:1px;background:var(--surface-high)"></div>
+                <div style="display:flex;justify-content:space-between"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px">Total</span><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px">$20.21</span></div>
+              </div>
+              <button class="btn-primary" onclick="navigate('tracking');showToast('Order placed! 🎉')">Place Order · $20.21</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRACKING -->
+        <div class="screen" id="screen-tracking">
+          <div class="screen-content has-journey-bar">
+            <div class="top-nav">
+              <div style="width:40px"></div>
+              <div style="text-align:center"><div class="nav-location-name">Order #MC-8829</div><div class="nav-location-sub">North Spine, NTU</div></div>
+              <button class="nav-icon-btn">💬</button>
+            </div>
+            <div style="padding:20px 24px;display:flex;flex-direction:column;gap:20px">
+              <div class="card animate-fadeup" style="text-align:center;padding:28px">
+                <div style="font-size:11px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:var(--on-surface-variant);margin-bottom:8px">Preparing Your Meal</div>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:72px;font-weight:800;color:var(--on-surface);line-height:1;margin-bottom:4px">8<span style="font-size:28px;font-weight:600"> min</span></div>
+                <div style="font-size:13px;color:var(--on-surface-variant)">Ready at approximately <strong>12:42 PM</strong></div>
+                <span class="improvement-pill" style="margin-top:12px;display:inline-flex">Live Kitchen Sync</span>
+              </div>
+              <!-- Stations with real food photos -->
+              <div class="animate-fadeup animate-delay-1">
+                <div class="section-label">Kitchen Station Status</div>
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  <div class="station">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                      <img src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/BigMac-1024x1024.webp" alt="Big Mac" style="width:36px;height:36px;border-radius:8px;object-fit:cover;flex-shrink:0"/>
+                      <div style="flex:1"><div style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:var(--primary)">Station 01 · Grill</div><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14px">Big Mac Patties</div></div>
+                      <span class="badge badge-green">✓ Done</span>
+                    </div>
+                    <div class="track"><div class="track-fill" style="width:100%;background:linear-gradient(90deg,#155724,#28a745)"></div></div>
+                  </div>
+                  <div class="station">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                      <img src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/McSpicy-1024x1024.webp" alt="McSpicy" style="width:36px;height:36px;border-radius:8px;object-fit:cover;flex-shrink:0"/>
+                      <div style="flex:1"><div style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:var(--primary)">Station 02 · Fryer</div><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14px">McSpicy Chicken</div></div>
+                      <span class="badge badge-gold">In Progress</span>
+                    </div>
+                    <div class="track"><div class="track-fill" style="width:65%"></div></div>
+                  </div>
+                  <div class="station" style="opacity:0.45">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                      <div style="width:36px;height:36px;border-radius:8px;background:var(--surface-high);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📦</div>
+                      <div style="flex:1"><div style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:var(--primary)">Station 03 · Assembly</div><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14px">Order Assembly</div></div>
+                      <span class="badge" style="background:var(--surface-high);color:var(--on-surface-variant)">Queued</span>
+                    </div>
+                    <div class="track"><div class="track-fill" style="width:5%"></div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="card animate-fadeup animate-delay-2" style="padding:24px">
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px;margin-bottom:16px">Order Progress</div>
+                <div style="display:flex;flex-direction:column;gap:14px">
+                  <div style="display:flex;gap:12px;align-items:flex-start"><div style="width:28px;height:28px;border-radius:50%;background:var(--secondary);display:flex;align-items:center;justify-content:center;color:white;font-size:14px;flex-shrink:0">✓</div><div><div style="font-weight:600;font-size:14px">Order Placed</div><div style="font-size:11px;color:var(--on-surface-variant)">12:30 PM · #MC-8829</div></div></div>
+                  <div style="display:flex;gap:12px;align-items:flex-start"><div style="width:28px;height:28px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold-dark);font-size:14px;flex-shrink:0">⚡</div><div><div style="font-weight:600;font-size:14px">Kitchen Preparing</div><div style="font-size:11px;color:var(--on-surface-variant)">Station 01 done · Station 02 active</div></div></div>
+                  <div style="display:flex;gap:12px;align-items:flex-start;opacity:0.4"><div style="width:28px;height:28px;border-radius:50%;background:var(--surface-high);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">📦</div><div><div style="font-weight:600;font-size:14px">Ready for Pickup</div><div style="font-size:11px;color:var(--on-surface-variant)">Estimated 12:42 PM</div></div></div>
+                </div>
+              </div>
+              <button class="btn-secondary" onclick="navigate('pickup')">View Pickup QR →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PICKUP -->
+        <div class="screen" id="screen-pickup">
+          <div class="screen-content has-journey-bar">
+            <div class="top-nav">
+              <button class="nav-icon-btn" onclick="navigate('tracking')">←</button>
+              <div style="text-align:center"><div class="nav-location-name">Pickup Ready 🎉</div><div class="nav-location-sub">Flash QR at Counter</div></div>
+              <div style="width:40px"></div>
+            </div>
+            <div style="padding:20px 24px;display:flex;flex-direction:column;gap:20px;align-items:center">
+              <div class="animate-fadeup" style="text-align:center">
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:800;color:var(--on-surface);margin-bottom:6px">Pick Up Your<br/>Fresh Meal! 🍔</div>
+                <div style="font-size:14px;color:var(--on-surface-variant)">Head to the counter at North Spine</div>
+              </div>
+              <!-- Ordered items preview -->
+              <div class="animate-fadeup animate-delay-1" style="display:flex;gap:10px;justify-content:center">
+                <img src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/BigMac-1024x1024.webp" alt="Big Mac" style="width:60px;height:60px;border-radius:14px;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,0.14)"/>
+                <img src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/McSpicy-1024x1024.webp" alt="McSpicy" style="width:60px;height:60px;border-radius:14px;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,0.14)"/>
+              </div>
+              <!-- QR Code -->
+              <div class="animate-fadeup animate-delay-2" style="background:white;border-radius:24px;padding:24px;box-shadow:0 8px 32px rgba(45,47,47,0.12);position:relative;width:100%">
+                <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--secondary);color:white;padding:4px 16px;border-radius:var(--radius-full);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;white-space:nowrap">✓ Order Ready</div>
+                <div style="display:flex;justify-content:center;margin:12px 0">
+                  <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
+                    <rect x="10" y="10" width="50" height="50" rx="6" fill="#1a1a1a"/><rect x="18" y="18" width="34" height="34" rx="4" fill="white"/><rect x="24" y="24" width="22" height="22" rx="3" fill="#1a1a1a"/>
+                    <rect x="100" y="10" width="50" height="50" rx="6" fill="#1a1a1a"/><rect x="108" y="18" width="34" height="34" rx="4" fill="white"/><rect x="114" y="24" width="22" height="22" rx="3" fill="#1a1a1a"/>
+                    <rect x="10" y="100" width="50" height="50" rx="6" fill="#1a1a1a"/><rect x="18" y="108" width="34" height="34" rx="4" fill="white"/><rect x="24" y="114" width="22" height="22" rx="3" fill="#1a1a1a"/>
+                    <rect x="72" y="10" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="86" y="10" width="10" height="10" rx="2" fill="#1a1a1a"/>
+                    <rect x="72" y="24" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="72" y="38" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="86" y="38" width="10" height="10" rx="2" fill="#1a1a1a"/>
+                    <rect x="72" y="72" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="86" y="72" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="100" y="72" width="10" height="10" rx="2" fill="#1a1a1a"/>
+                    <rect x="114" y="72" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="128" y="72" width="10" height="10" rx="2" fill="#1a1a1a"/>
+                    <rect x="72" y="86" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="100" y="86" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="128" y="86" width="10" height="10" rx="2" fill="#1a1a1a"/>
+                    <rect x="86" y="100" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="114" y="100" width="10" height="10" rx="2" fill="#1a1a1a"/>
+                    <rect x="72" y="114" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="86" y="114" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="100" y="114" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="128" y="114" width="10" height="10" rx="2" fill="#1a1a1a"/>
+                    <rect x="72" y="128" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="100" y="128" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="114" y="128" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="128" y="128" width="10" height="10" rx="2" fill="#1a1a1a"/>
+                  </svg>
+                </div>
+                <div style="text-align:center"><div style="font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--on-surface-variant)">Order ID</div><div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:900;color:var(--on-surface)">#MC-8829</div></div>
+              </div>
+              <!-- Counter -->
+              <div class="animate-fadeup animate-delay-3" style="width:100%;background:linear-gradient(135deg,var(--gold) 0%,var(--gold-dark) 100%);border-radius:20px;padding:20px;text-align:center">
+                <div style="font-size:10px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:var(--on-primary-container);margin-bottom:6px">Your Counter</div>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:52px;font-weight:800;color:var(--on-primary-container);line-height:1">4</div>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;color:var(--on-primary-container)">McDonald's @ North Spine</div>
+                <div style="font-size:12px;color:rgba(89,66,0,0.7);margin-top:4px">Flash QR code for service · Ground Floor</div>
+              </div>
+              <!-- Summary with real photos -->
+              <div class="card animate-fadeup animate-delay-4" style="width:100%">
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px;margin-bottom:12px">Order Summary</div>
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+                  <img src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/BigMac-1024x1024.webp" alt="Big Mac" style="width:40px;height:40px;border-radius:8px;object-fit:cover"/>
+                  <span style="flex:1;font-size:14px">Big Mac × 1</span><span style="font-weight:600;font-size:14px">$10.90</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+                  <img src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/McSpicy-1024x1024.webp" alt="McSpicy" style="width:40px;height:40px;border-radius:8px;object-fit:cover"/>
+                  <span style="flex:1;font-size:14px">McSpicy × 1</span><span style="font-weight:600;font-size:14px">$9.70</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--secondary);margin-bottom:8px"><span>🎓 NTU Student Discount</span><span style="font-weight:600">−$2.06</span></div>
+                <div style="height:1px;background:var(--surface-high);margin:8px 0"></div>
+                <div style="display:flex;justify-content:space-between;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:17px"><span>Total Paid</span><span>$20.21</span></div>
+              </div>
+              <button class="btn-primary" onclick="navigate('resolution');showToast('Enjoy your meal! 😋')">Rate Your Experience →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DEALS -->
+        <div class="screen" id="screen-deals">
+          <div class="screen-content has-journey-bar">
+            <div class="top-nav">
+              <button class="nav-icon-btn" onclick="navigate('home')">←</button>
+              <div style="text-align:center"><div class="nav-location-name">Deals Hub</div><div class="nav-location-sub">North Spine NTU</div></div>
+              <div style="width:40px"></div>
+            </div>
+            <div style="padding:20px 24px;display:flex;flex-direction:column;gap:20px">
+              <!-- Hero McSpicy deal with real photo -->
+              <div class="animate-fadeup" style="background:linear-gradient(135deg,var(--secondary) 0%,#950001 100%);border-radius:24px;overflow:hidden;position:relative">
+                <img src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/McSpicy-1024x1024.webp" alt="McSpicy" style="width:100%;height:160px;object-fit:cover;object-position:center;opacity:0.35"/>
+                <div style="position:absolute;inset:0;padding:20px;display:flex;flex-direction:column;justify-content:flex-end">
+                  <div style="font-size:11px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:4px">⚡ Flash Deal · Today Only</div>
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:800;line-height:1.1;color:white;margin-bottom:8px">Double The Joy.</div>
+                  <div style="font-size:13px;color:rgba(255,255,255,0.85);margin-bottom:14px">1-for-1 McSpicy for all NTU students this week.</div>
+                  <button onclick="showToast('Deal claimed! 🎉')" style="background:var(--gold);color:var(--gold-dark);border:none;border-radius:var(--radius-full);padding:12px 24px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14px;cursor:pointer;display:inline-block;width:fit-content">Claim Now →</button>
+                </div>
+              </div>
+              <!-- Student discount -->
+              <div class="card animate-fadeup animate-delay-1" style="display:flex;gap:14px;align-items:center">
+                <div style="width:60px;height:60px;background:linear-gradient(135deg,#e6f0ff,#b0cfff);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0">🎓</div>
+                <div style="flex:1">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px">10% NTU Student Discount</div><span class="badge badge-green" style="font-size:9px">Applied</span></div>
+                  <div style="font-size:12px;color:var(--on-surface-variant)">Flash matric card for instant discount on all à la carte items.</div>
+                </div>
+              </div>
+              <!-- Big Mac deal with real photo -->
+              <div class="card animate-fadeup animate-delay-2" style="display:flex;gap:14px;align-items:center">
+                <img src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/BigMac-1024x1024.webp" alt="Big Mac" style="width:60px;height:60px;border-radius:14px;object-fit:cover;flex-shrink:0"/>
+                <div style="flex:1">
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px;margin-bottom:2px">Free Upsize to Large</div>
+                  <div style="font-size:12px;color:var(--on-surface-variant);margin-bottom:8px">With any Big Mac Meal. Dine-in at North Spine only.</div>
+                  <button onclick="showToast('Deal saved! 🍔')" style="background:var(--secondary-container);color:var(--on-secondary-container);border:none;border-radius:var(--radius-full);padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer">Save Deal</button>
+                </div>
+              </div>
+              <!-- McCafe deal with real photo -->
+              <div class="card animate-fadeup animate-delay-3" style="display:flex;gap:14px;align-items:center">
+                <img src="https://mcdonaldsmenu.sg/wp-content/uploads/2025/03/McCafe-Premium-Roast-Coffee-1024x1024.webp" alt="Coffee" style="width:60px;height:60px;border-radius:14px;object-fit:cover;flex-shrink:0"/>
+                <div style="flex:1">
+                  <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--primary);margin-bottom:2px">Morning Special · Before 11am</div>
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px;margin-bottom:2px">$1 McCafé Coffee</div>
+                  <div style="font-size:12px;color:var(--on-surface-variant);margin-bottom:8px">Any size, any brew. First coffee of the day, on us.</div>
+                  <button onclick="showToast('Coffee deal saved! ☕')" style="background:var(--secondary-container);color:var(--on-secondary-container);border:none;border-radius:var(--radius-full);padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer">Save Deal</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESOLUTION -->
+        <div class="screen" id="screen-resolution">
+          <div class="screen-content has-journey-bar">
+            <div class="top-nav">
+              <button class="nav-icon-btn" onclick="navigate('pickup')">←</button>
+              <div style="text-align:center"><div class="nav-location-name">Your Feedback</div><div class="nav-location-sub">North Spine, NTU</div></div>
+              <div style="width:40px"></div>
+            </div>
+            <div style="padding:20px 24px;display:flex;flex-direction:column;gap:20px">
+              <div class="animate-fadeup">
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:32px;font-weight:800;line-height:1.1;color:var(--on-surface)">Your Trust,<br/><span style="color:var(--secondary)">Our Priority.</span></div>
+                <div style="margin-top:8px"><span class="improvement-pill">Auto-Resolution Active</span></div>
+              </div>
+              <div class="card animate-fadeup animate-delay-1" style="text-align:center;padding:24px">
+                <div style="font-size:11px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:var(--on-surface-variant);margin-bottom:4px">Store Performance</div>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:56px;font-weight:900;color:var(--on-surface);line-height:1">4.8</div>
+                <div style="font-size:24px;letter-spacing:4px;color:var(--gold);margin:4px 0">★★★★★</div>
+                <div style="font-size:12px;color:var(--on-surface-variant)">Based on 142 orders at North Spine, NTU</div>
+              </div>
+              <div class="card animate-fadeup animate-delay-2">
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px;margin-bottom:12px">Rate Today's Order</div>
+                <div id="star-rating" style="display:flex;gap:8px;justify-content:center;margin-bottom:16px">
+                  <span onclick="setRating(1)" style="font-size:36px;cursor:pointer;transition:transform 0.2s">⭐</span>
+                  <span onclick="setRating(2)" style="font-size:36px;cursor:pointer;transition:transform 0.2s">⭐</span>
+                  <span onclick="setRating(3)" style="font-size:36px;cursor:pointer;transition:transform 0.2s">⭐</span>
+                  <span onclick="setRating(4)" style="font-size:36px;cursor:pointer;transition:transform 0.2s">⭐</span>
+                  <span onclick="setRating(5)" style="font-size:36px;cursor:pointer;transition:transform 0.2s">⭐</span>
+                </div>
+                <textarea style="width:100%;background:var(--surface-low);border:none;border-radius:14px;padding:14px;font-size:14px;font-family:'Inter',sans-serif;resize:none;color:var(--on-surface);outline:none" rows="3" placeholder="Any feedback? (optional)"></textarea>
+              </div>
+              <div class="animate-fadeup animate-delay-3" style="background:var(--surface-low);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;align-items:center;gap:8px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700">Recent Auto-Resolutions</div><span class="improvement-pill" style="font-size:9px">New Feature</span></div>
+                <div class="card" style="padding:14px">
+                  <div style="display:flex;align-items:flex-start;gap:12px">
+                    <div style="width:36px;height:36px;background:var(--secondary-container);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🎁</div>
+                    <div><div style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:var(--secondary);margin-bottom:2px">Auto-Resolved · Order #NTU-091</div><div style="font-weight:700;font-size:14px;margin-bottom:2px">Free McFlurry® Added</div><div style="font-size:11px;color:var(--on-surface-variant)">Delay in preparation compensated automatically.</div></div>
+                  </div>
+                </div>
+                <div class="card" style="padding:14px">
+                  <div style="display:flex;align-items:flex-start;gap:12px">
+                    <div style="width:36px;height:36px;background:var(--secondary-container);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">💰</div>
+                    <div><div style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:var(--secondary);margin-bottom:2px">Auto-Resolved · Order #NTU-087</div><div style="font-weight:700;font-size:14px;margin-bottom:2px">$2.00 Credits Returned</div><div style="font-size:11px;color:var(--on-surface-variant)">Missing item refunded within 2 minutes.</div></div>
+                  </div>
+                </div>
+              </div>
+              <button class="btn-primary" onclick="showToast('Thank you! +50 bonus pts 🌟');navigate('home')">Submit & Earn +50 pts</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end phone-screen -->
+    </div><!-- end phone-shell -->
+
+    <!-- Journey bar -->
+    <div class="journey-bar" id="journey-bar" style="display:none">
+      <div class="journey-label">Customer Journey — Tap to Navigate</div>
+      <div class="journey-steps" id="journey-steps-bar"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+</div><!-- end pres-wrap -->
+
+<script>
+  const SCREENS=[{id:'splash',label:'Splash',icon:'👋'},{id:'home',label:'Home',icon:'🏠'},{id:'deals',label:'Deals',icon:'🎁'},{id:'menu',label:'Menu',icon:'📋'},{id:'customize',label:'Customise',icon:'✏️'},{id:'checkout',label:'Checkout',icon:'🛒'},{id:'tracking',label:'Tracking',icon:'⚡'},{id:'pickup',label:'Pickup',icon:'📱'},{id:'resolution',label:'Feedback',icon:'⭐'}];
+  const ORDER=['home','deals','menu','customize','checkout','tracking','pickup','resolution'];
+  let currentScreen='splash',qtyValue=1;
+
+  function navigate(screenId){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    const t=document.getElementById('screen-'+screenId);
+    if(t){t.classList.add('active');t.scrollTop=0;}
+    currentScreen=screenId;
+    document.getElementById('journey-bar').style.display=screenId==='splash'?'none':'flex';
+    updateJourneyBar();updateSidebarJourney();
+    document.getElementById('status-bar').style.color=screenId==='splash'?'rgba(255,255,255,0.9)':'var(--on-surface)';
+  }
+
+  function updateJourneyBar(){
+    const steps=SCREENS.filter(s=>s.id!=='splash');
+    const ci=ORDER.indexOf(currentScreen);
+    const c=document.getElementById('journey-steps-bar');
+    c.innerHTML='';
+    steps.forEach((step,i)=>{
+      const so=ORDER.indexOf(step.id),isDone=so<ci,isActive=step.id===currentScreen;
+      const el=document.createElement('div');el.className='journey-step';
+      el.innerHTML=`<div class="step-dot ${isDone?'done':isActive?'active':''}">${isDone?'✓':step.icon}</div><div class="step-name ${isDone?'done':isActive?'active':''}">${step.label}</div>`;
+      el.onclick=()=>navigate(step.id);c.appendChild(el);
+      if(i<steps.length-1){const cn=document.createElement('div');cn.className=`step-connector ${isDone?'done':''}`;c.appendChild(cn);}
+    });
+  }
+
+  function updateSidebarJourney(){
+    const steps=SCREENS.filter(s=>s.id!=='splash');
+    const ci=ORDER.indexOf(currentScreen);
+    const c=document.getElementById('sidebar-journey-steps');if(!c)return;c.innerHTML='';
+    steps.forEach(step=>{
+      const so=ORDER.indexOf(step.id),isDone=so<ci,isActive=step.id===currentScreen;
+      const el=document.createElement('div');
+      el.style.cssText='display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);cursor:pointer;';
+      el.innerHTML=`<div style="width:28px;height:28px;border-radius:50%;background:${isDone?'#b90905':isActive?'#FFC72C':'rgba(255,255,255,0.1)'};display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;color:${isActive?'#745700':'white'}">${isDone?'✓':step.icon}</div><div style="font-size:13px;font-weight:${isActive?'700':'500'};color:${isDone?'rgba(255,255,255,0.4)':isActive?'white':'rgba(255,255,255,0.65)'};text-decoration:${isDone?'line-through':'none'}">${step.label}</div>${isActive?'<div style="margin-left:auto;font-size:10px;font-weight:800;color:#FFC72C;text-transform:uppercase;letter-spacing:0.1em">NOW</div>':''}`;
+      el.onclick=()=>navigate(step.id);c.appendChild(el);
+    });
+  }
+
+  function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+  function filterMenu(cat,btn){btn.parentElement.querySelectorAll('.chip').forEach(c=>c.className='chip chip-default');btn.className='chip chip-active';document.querySelectorAll('#menu-list [data-cat]').forEach(item=>{item.style.display=(cat==='all'||item.dataset.cat===cat)?'flex':'none';});}
+  function changeQty(delta){qtyValue=Math.max(1,Math.min(10,qtyValue+delta));document.getElementById('qty-display').textContent=qtyValue;}
+  function setRating(n){document.querySelectorAll('#star-rating span').forEach((s,i)=>{s.style.opacity=i<n?'1':'0.3';s.style.transform=i<n?'scale(1.15)':'scale(1)';});showToast(['','😞 1 star','😐 2 stars','🙂 3 stars','😊 4 stars','🤩 5 stars!'][n]);}
+  function updateClock(){const now=new Date();document.getElementById('status-time').textContent=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;}
+  updateClock();setInterval(updateClock,30000);
+  updateJourneyBar();updateSidebarJourney();
+  document.getElementById('status-bar').style.color='rgba(255,255,255,0.9)';
+</script>
+</body>
+</html>
